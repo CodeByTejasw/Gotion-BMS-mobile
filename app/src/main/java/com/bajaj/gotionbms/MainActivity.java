@@ -206,7 +206,7 @@ public class MainActivity extends Activity {
         try {
             port.open(conn);
             port.setParameters(115200, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE);
-            try { port.setDTR(true); port.setRTS(true); } catch (Exception ignored) {}
+            try { port.setRTS(false); port.setDTR(false); } catch (Exception ignored) {}
         } catch (Exception e) {
             try { port.close(); } catch (Exception ignored) {}
             try { conn.close(); } catch (Exception ignored) {}
