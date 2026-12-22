@@ -307,11 +307,15 @@ window.onAndroidConnected = async (type, name) => {
   setConnectedUI('android');
   document.getElementById('bmsStatus').textContent = `${type === 'bt' ? 'Bluetooth' : 'USB'} connected (${androidDevName}) — Unlocking...`;
   if (type === 'usb') await sleep(1500);
-  const ok = await unlockDevice();
+  let ok = await unlockDevice();
+  if (!ok) {
+    await sleep(600);
+    ok = await unlockDevice();
+  }
   await sendSerialLine("BAUD 500");
   document.getElementById('bmsStatus').textContent = ok
     ? `${type === 'bt' ? 'Bluetooth' : 'USB'} Ready (${androidDevName})! Read Data ya Live Data dabayein.`
-    : `Connected (${androidDevName}) — Auth retry karein.`;
+    : `Connected (${androidDevName}) — Auth fail! ESP32 reset karke dobara jodein.`;
 };
 window.onAndroidDisconnected = () => {
   androidSubMode = null;
