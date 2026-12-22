@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bajaj Gotion 174Ah — Mobile BMS &amp; Test Portal</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --card2: #020617; --text: #f1f5f9;
+      --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --err: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); overflow-x: hidden; }
+    body { padding-bottom: 24px; }
+
+    header {
+      background: #020617; border-bottom: 1px solid var(--border);
+      padding: 10px 12px; position: sticky; top: 0; z-index: 20;
+    }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { font-size: 15px; font-weight: 700; color: var(--accent); line-height: 1.25; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+    .badge { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge.ok { background: rgba(34,197,94,0.2); color: #4ade80; }
+    .badge.err { background: rgba(239,68,68,0.2); color: #f87171; }
+    .badge.warn { background: rgba(245,158,11,0.2); color: #fbbf24; }
+
+    .conn-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .conn-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+
+    button, select, input {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 10px; border-radius: 10px; font-size: 13px; min-height: 40px; width: 100%;
+    }
+    button { font-weight: 600; cursor: pointer; text-align: center; }
+    button.primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+    button.success { background: #15803d; border-color: #15803d; color: #fff; }
+    button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; min-height: 34px; border-radius: 8px; width: auto; }
+
+    main { padding: 10px; max-width: 680px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .sec-title { margin: 0; font-size: 15px; color: var(--accent); font-weight: 700; }
+
+    .btn-row-3 { display: grid; grid-template-columns: 1.2fr 1.2fr 0.8fr; gap: 6px; margin-bottom: 8px; }
+    .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .hero-box {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; text-align: center;
+    }
+    .hero-box small { display: block; color: var(--muted); font-size: 11px; }
+    .hero-box b { font-size: 24px; color: #4ade80; }
+
+    .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .kv-item {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 9px; font-size: 12px;
+    }
+    .kv-item small { display: block; color: var(--muted); font-size: 10.5px; }
+    .kv-item b { font-size: 13px; color: var(--text); }
+
+    .cell-matrix { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+    @media (min-width: 520px) { .cell-matrix { grid-template-columns: repeat(4, 1fr); } }
+    .cell-box {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 8px; font-size: 12px; line-height: 1.3;
+    }
+    .cell-box.ok { border-color: rgba(34,197,94,0.45); }
+    .cell-box.weak { border-color: #f59e0b; background: rgba(245,158,11,0.09); }
+    .cell-box.bad { border-color: #ef4444; background: rgba(239,68,68,0.14); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .form-field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+
+    .verdict-banner {
+      padding: 9px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      margin: 8px 0; border: 1px solid var(--border); background: var(--card2);
+    }
+    .verdict-banner.ok { border-color: rgba(34,197,94,0.5); color: #4ade80; background: rgba(34,197,94,0.08); }
+    .verdict-banner.warn { border-color: #f59e0b; color: #fbbf24; background: rgba(245,158,11,0.10); }
+    .verdict-banner.err { border-color: #ef4444; color: #f87171; background: rgba(239,68,68,0.12); }
+
+    .chart-wrap {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px; margin-top: 8px;
+    }
+    .chart-wrap canvas { width: 100%; height: 210px; display: block; }
+
+    .tbl-scroll { overflow-x: auto; margin-top: 8px; -webkit-overflow-scrolling: touch; }
+    table.ref-tbl { width: 100%; border-collapse: collapse; font-size: 11px; min-width: 480px; }
+    table.ref-tbl th, table.ref-tbl td { border: 1px solid var(--border); padding: 5px 6px; text-align: left; white-space: nowrap; }
+    table.ref-tbl th { background: var(--card2); color: var(--accent); }
+    .status-line { font-size: 12px; color: var(--muted); margin: 4px 0 8px; line-height: 1.35; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <div class="brand">
+      Gotion 174Ah 48V — Mobile BMS
+      <small>Live Monitor + Load/Charge Test &amp; Pattern Analyzer</small>
+    </div>
+    <span id="connBadge" class="badge err">Disconnected</span>
+  </div>
+  <div class="conn-inputs">
+    <input type="text" id="sessionCode" value="BAJAJ-01" placeholder="Session ID" />
+    <select id="fleetSelect" onchange="selectFleetVehicle(this.value)">
+      <option value="BAJAJ-01">Fleet: BAJAJ-01</option>
+    </select>
+  </div>
+  <div class="conn-btns">
+    <button id="btnRemote" class="primary" onclick="toggleRemote()">Remote</button>
+    <button id="btnUsb" class="primary" onclick="toggleUsbConnect()">USB OTG</button>
+    <button id="btnBt" class="primary" onclick="toggleBtConnect()">Bluetooth</button>
+  </div>
+</header>
+
+<main>
+  <!-- SECTION 1: LIVE BMS DATA -->
+  <div class="card">
+    <div class="sec-head">
+      <h3 class="sec-title">1. Live BMS Data (SOH / SOC / Cells)</h3>
+      <span id="liveDeltaBadge" class="badge warn">Delta: -- mV</span>
+    </div>
+
+    <div class="btn-row-3">
+      <button id="btnReadOnce" class="primary bms-btn" onclick="readBmsSnapshot()" disabled>Read Data</button>
+      <button id="btnLiveToggle" class="bms-btn" onclick="toggleBmsLive()" disabled>Live Data: OFF</button>
+      <button id="btnResetBms" onclick="resetBmsData()">Reset</button>
+    </div>
+
+    <div id="bmsStatus" class="status-line">Connect karke <b>Read Data</b> ya <b>Live Data</b> dabayein.</div>
+
+    <div class="hero-grid">
+      <div class="hero-box">
+        <small>SOH (Battery Health)</small>
+        <b id="heroSoh">-- %</b>
+      </div>
+      <div class="hero-box">
+        <small>SOC (Charge Level)</small>
+        <b id="heroSoc" style="color:var(--accent);">-- %</b>
+      </div>
+    </div>
+
+    <div id="livePackGrid" class="kv-grid">
+      <div class="kv-item"><small>Pack Voltage</small><b id="kvVolt">-- V</b></div>
+      <div class="kv-item"><small>Current</small><b id="kvCurr">-- A</b></div>
+      <div class="kv-item"><small>Power / State</small><b id="kvPower">-- W</b></div>
+      <div class="kv-item"><small>Est. Remain</small><b id="kvRem">-- Ah</b></div>
+      <div class="kv-item"><small>Cycles / Main FET</small><b id="kvCyc">--</b></div>
+      <div class="kv-item"><small>MOS Temp / APP_ID</small><b id="kvMos">--</b></div>
+    </div>
+
+    <div id="liveAlerts" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+    <div id="liveCellsGrid" class="cell-matrix"></div>
+  </div>
+
+  <!-- SECTION 2: BATTERY TEST RECORDER & FAULT PATTERN ANALYZER -->
+  <div class="card" style="border-color:#22c55e;">
+    <div class="sec-head">
+      <h3 class="sec-title">2. Battery Load / Charge Test &amp; Pattern Analyzer</h3>
+      <span id="testRecBadge" class="badge warn">Test Idle</span>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-field">
+        <label>Vehicle / Battery No.</label>
+        <input type="text" id="testBatNo" placeholder="e.g. UP78JT3309 / BAT-01" />
+      </div>
+      <div class="form-field">
+        <label>Test Mode</label>
+        <select id="testMode">
+          <option value="AUTO" selected>Auto (Current se)</option>
+          <option value="DISCHARGE">Discharge / Load</option>
+          <option value="CHARGE">Charge Test</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Sample Interval</label>
+        <select id="testIntervalSec">
+          <option value="2">2 sec</option>
+          <option value="5" selected>5 sec</option>
+          <option value="10">10 sec</option>
+          <option value="30">30 sec</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Note (Load / Charger)</label>
+        <input type="text" id="testNotes" placeholder="12A Load / Charger..." />
+      </div>
+    </div>
+
+    <div class="btn-row-2">
+      <button id="btnTestStart" class="primary bms-btn" onclick="startBatteryTest()" disabled>Start Test</button>
+      <button id="btnTestPause" onclick="togglePauseBatteryTest()" disabled>Pause</button>
+      <button id="btnTestStop" class="danger" onclick="stopAndSaveBatteryTest()" disabled>Stop &amp; Save</button>
+      <button id="btnTestDemo" onclick="loadDemoTest()">Sample Pattern</button>
+    </div>
+
+    <div class="btn-row-2">
+      <button id="btnTestExportCsv" class="btn-sm" style="width:100%;" onclick="exportActiveTestCsv()" disabled>Export CSV</button>
+      <button id="btnTestExportJson" class="btn-sm" style="width:100%;" onclick="exportActiveTestJson()" disabled>Export JSON</button>
+    </div>
+
+    <div id="testStatusLine" class="status-line">Vehicle/Battery No. daalein aur <b>Start Test</b> dabayein (ya <b>Sample Pattern</b> dekhein).</div>
+
+    <div id="testAnalysisPanel"></div>
+  </div>
+
+  <!-- SECTION 3: SAVED BATTERY TEST HISTORY -->
+  <div class="card">
+    <div class="sec-head">
+      <h3 class="sec-title">3. Saved Battery Test History</h3>
+      <button class="btn-sm danger" onclick="clearAllSavedTests()">Clear All</button>
+    </div>
+    <div id="testHistoryList"></div>
+  </div>
+</main>
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script>
+const DEVICE_SECRET = 0xB4A73E91;
+const RATED_CAP_AH = 174.0;
+const TEST_STORAGE_KEY = 'bajaj_gotion_tests_v1';
+
+let port = null, reader = null, writer = null, keepReading = false, lineBuffer = "";
+let mqttClient = null, mqttTopicOut = "", mqttTopicIn = "";
+let remotePingTimer = null, dongleUnlocked = false;
+let connMode = null; // 'remote' | 'usb' | 'android'
+let rxListeners = [];
+const seenFleetIds = new Set(["BAJAJ-01"]);
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+let androidSubMode = null; // 'usb' | 'bt'
+let androidDevName = "";
+
+function setConnectedUI(mode) {
+  connMode = mode;
+  const connected = mode !== null;
+  const badge = document.getElementById('connBadge');
+  let badgeTxt = "Disconnected";
+  if (mode === 'remote') badgeTxt = "Remote Online";
+  else if (mode === 'usb') badgeTxt = "USB Connected";
+  else if (mode === 'android') badgeTxt = androidSubMode === 'bt' ? `BT: ${androidDevName || 'Connected'}` : `USB: ${androidDevName || 'Connected'}`;
+  badge.textContent = badgeTxt;
+  badge.className = "badge " + (connected ? "ok" : "err");
+  document.getElementById('btnRemote').textContent = mode === 'remote' ? "Stop Remote" : "Remote";
+  document.getElementById('btnUsb').textContent = (mode === 'usb' || (mode === 'android' && androidSubMode === 'usb')) ? "Stop USB" : "USB OTG";
+  document.getElementById('btnBt').textContent = (mode === 'android' && androidSubMode === 'bt') ? "Stop BT" : "Bluetooth";
+  document.querySelectorAll('.bms-btn').forEach(b => b.disabled = !connected);
+  updateTestControlsUI();
+}
+
+function computeToken(nonce) {
+  let x = (nonce ^ DEVICE_SECRET) >>> 0;
+  x = Math.imul(((x >>> 16) ^ x) >>> 0, 0x45d9f3b) >>> 0;
+  x = Math.imul(((x >>> 16) ^ x) >>> 0, 0x45d9f3b) >>> 0;
+  return ((x >>> 16) ^ x) >>> 0;
+}
+
+function waitForLine(matchFn, timeoutMs = 2000) {
+  return new Promise((resolve) => {
+    let timer;
+    const h = (line) => {
+      if (matchFn(line)) { clearTimeout(timer); rxListeners = rxListeners.filter(f => f !== h); resolve(line); }
+    };
+    rxListeners.push(h);
+    timer = setTimeout(() => { rxListeners = rxListeners.filter(f => f !== h); resolve(null); }, timeoutMs);
+  });
+}
+
+async function sendSerialLine(line) {
+  if (connMode === 'remote' && mqttClient) {
+    mqttClient.publish(mqttTopicOut, line + "\n");
+    return;
+  }
+  if (connMode === 'android' && window.AndroidBridge && window.AndroidBridge.sendLine) {
+    window.AndroidBridge.sendLine(line + "\n");
+    return;
+  }
+  if (!writer) return;
+  await writer.write(new TextEncoder().encode(line + "\n"));
+}
+
+function handleSerialLine(line) {
+  for (const fn of rxListeners) fn(line);
+}
+window.onAndroidSerialLine = (line) => {
+  if (line) handleSerialLine(String(line).trim());
+};
+window.onAndroidConnected = async (type, name) => {
+  androidSubMode = type;
+  androidDevName = name || "";
+  setConnectedUI('android');
+  document.getElementById('bmsStatus').textContent = `${type === 'bt' ? 'Bluetooth' : 'USB'} connected (${androidDevName}) — Unlocking...`;
+  if (type === 'usb') await sleep(1500);
+  const ok = await unlockDevice();
+  await sendSerialLine("BAUD 500");
+  document.getElementById('bmsStatus').textContent = ok
+    ? `${type === 'bt' ? 'Bluetooth' : 'USB'} Ready (${androidDevName})! Read Data ya Live Data dabayein.`
+    : `Connected (${androidDevName}) — Auth retry karein.`;
+};
+window.onAndroidDisconnected = () => {
+  androidSubMode = null;
+  androidDevName = "";
+  setConnectedUI(null);
+  document.getElementById('bmsStatus').textContent = "Disconnected.";
+};
+window.onAndroidConnectError = (msg) => {
+  document.getElementById('bmsStatus').textContent = msg;
+  alert(msg);
+};
+
+async function unlockDevice() {
+  const chP = waitForLine(l => l.startsWith("CHALLENGE "), 2500);
+  await sendSerialLine("AUTH_REQ");
+  const chLine = await chP;
+  if (!chLine) return true;
+  const nonce = parseInt(chLine.split(" ")[1], 16) >>> 0;
+  const token = computeToken(nonce).toString(16).toUpperCase();
+  const okP = waitForLine(l => l.startsWith("OK UNLOCKED") || l.startsWith("ERR "), 2500);
+  await sendSerialLine("AUTH " + token);
+  const res = await okP;
+  return res && res.startsWith("OK UNLOCKED");
+}
+
+function addFleetId(id) {
+  if (!id || seenFleetIds.has(id)) return;
+  seenFleetIds.add(id);
+  const opt = document.createElement('option');
+  opt.value = id; opt.textContent = "Online: " + id;
+  document.getElementById('fleetSelect').appendChild(opt);
+}
+
+async function selectFleetVehicle(id) {
+  document.getElementById('sessionCode').value = id;
+  if (connMode === 'remote' && mqttClient) {
+    mqttTopicOut = `bajaj_ev/${id}/to_device`;
+    mqttTopicIn = `bajaj_ev/${id}/from_device`;
+    dongleUnlocked = false;
+    await syncRemoteDongle(id);
+  }
+}
+
+async function syncRemoteDongle(code) {
+  if (connMode !== 'remote' || !mqttClient || dongleUnlocked) return;
+  const pongP = waitForLine(l => l.startsWith("PONG ") || l.startsWith("PHONE_ONLINE_NO_DONGLE"), 2000);
+  await sendSerialLine("PING");
+  const reply = await pongP;
+  if (!reply) return;
+  if (reply.startsWith("PHONE_ONLINE_NO_DONGLE")) {
+    document.getElementById('bmsStatus').textContent = `Field Phone Connected (${code}) — Dongle jodein...`;
+    return;
+  }
+  const ok = await unlockDevice();
+  if (ok) {
+    dongleUnlocked = true;
+    await sendSerialLine("BAUD 500");
+    document.getElementById('bmsStatus').textContent = `Connected (${code})! Read Data ya Live Data dabayein.`;
+  }
+}
+
+async function toggleRemote() {
+  if (mqttClient) {
+    if (remotePingTimer) { clearInterval(remotePingTimer); remotePingTimer = null; }
+    dongleUnlocked = false;
+    try { await sendSerialLine("WIPE"); } catch {}
+    mqttClient.end(true);
+    mqttClient = null;
+    setConnectedUI(null);
+    return;
+  }
+  if (typeof mqtt === 'undefined') {
+    alert("Internet / MQTT load nahi hua. Network check karein.");
+    return;
+  }
+  const code = document.getElementById('sessionCode').value.trim() || "BAJAJ-01";
+  mqttTopicOut = `bajaj_ev/${code}/to_device`;
+  mqttTopicIn = `bajaj_ev/${code}/from_device`;
+  dongleUnlocked = false;
+  document.getElementById('bmsStatus').textContent = "Remote Relay se jud rahe hain...";
+  mqttClient = mqtt.connect("wss://broker.emqx.io:8084/mqtt", { clientId: "mob_bms_" + Math.random().toString(16).slice(2, 8) });
+  mqttClient.on('connect', async () => {
+    mqttClient.subscribe("bajaj_ev/+/from_device");
+    setConnectedUI('remote');
+    document.getElementById('bmsStatus').textContent = `Online (${code}) — Dongle sync ho raha hai...`;
+    await syncRemoteDongle(code);
+    if (remotePingTimer) clearInterval(remotePingTimer);
+    remotePingTimer = setInterval(() => {
+      syncRemoteDongle(document.getElementById('sessionCode').value.trim() || "BAJAJ-01");
+    }, 3000);
+  });
+  mqttClient.on('message', async (topic, payload) => {
+    const parts = topic.split("/");
+    const msgCode = parts.length >= 3 ? parts[1] : "";
+    if (msgCode) addFleetId(msgCode);
+    const activeCode = document.getElementById('sessionCode').value.trim() || "BAJAJ-01";
+    if (msgCode !== activeCode) return;
+    for (const l of payload.toString().split(/\r?\n/)) {
+      const t = l.trim();
+      if (!t) continue;
+      handleSerialLine(t);
+      if (t === "DONGLE_READY" || t.startsWith("READY ")) {
+        dongleUnlocked = false;
+        await syncRemoteDongle(activeCode);
+      } else if (t === "PHONE_ONLINE") {
+        await syncRemoteDongle(activeCode);
+      }
+    }
+  });
+}
+
+async function toggleBtConnect() {
+  if (connMode === 'android' && androidSubMode === 'bt') {
+    try { await sendSerialLine("WIPE"); } catch {}
+    if (window.AndroidBridge && window.AndroidBridge.disconnect) window.AndroidBridge.disconnect();
+    return;
+  }
+  if (window.AndroidBridge && window.AndroidBridge.connectBluetooth) {
+    window.AndroidBridge.connectBluetooth();
+  } else {
+    alert("Bluetooth Classic sirf Android APK app mein chalta hai. APK install karke chalayein.");
+  }
+}
+
+async function toggleUsbConnect() {
+  if (connMode === 'android' && androidSubMode === 'usb') {
+    try { await sendSerialLine("WIPE"); } catch {}
+    if (window.AndroidBridge && window.AndroidBridge.disconnect) window.AndroidBridge.disconnect();
+    return;
+  }
+  if (window.AndroidBridge && window.AndroidBridge.connectUsb) {
+    window.AndroidBridge.connectUsb();
+    return;
+  }
+  if (port) {
+    try { await sendSerialLine("WIPE"); } catch {}
+    keepReading = false;
+    try { if (reader) await reader.cancel(); } catch {}
+    try { if (writer) writer.releaseLock(); } catch {}
+    try { await port.close(); } catch {}
+    port = null; reader = null; writer = null;
+    setConnectedUI(null);
+    return;
+  }
+  if (!("serial" in navigator)) {
+    alert("Android Chrome mein direct USB WebSerial support nahi hota. 'Connect Remote' use karein ya Android WebView App se chalayein.");
+    return;
+  }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    writer = port.writable.getWriter();
+    keepReading = true;
+    (async () => {
+      const dec = new TextDecoder();
+      while (port && port.readable && keepReading) {
+        reader = port.readable.getReader();
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            lineBuffer += dec.decode(value, { stream: true });
+            let idx;
+            while ((idx = lineBuffer.indexOf("\n")) >= 0) {
+              const line = lineBuffer.slice(0, idx).replace(/\r/g, "").trim();
+              lineBuffer = lineBuffer.slice(idx + 1);
+              if (line) handleSerialLine(line);
+            }
+          }
+        } catch {} finally { reader.releaseLock(); }
+      }
+    })();
+    await sleep(1500);
+    setConnectedUI('usb');
+    await unlockDevice();
+    await sendSerialLine("BAUD 500");
+    document.getElementById('bmsStatus').textContent = "USB Connected & Unlocked! Read Data ya Live Data dabayein.";
+  } catch (e) {
+    alert("USB Connect fail: " + e.message);
+    port = null;
+    setConnectedUI(null);
+  }
+}
+
+// ---------------- BMS DECODER & INSTANT SOH/SOC UI ----------------
+const bmsData = {
+  packVoltage: 0, packCurrent: 0, mainFetState: 0,
+  soc: 0, soh: 0, mosTemp: 0, chgCycles: 0,
+  accChgEnergyKwh: 0, accDchgEnergyKwh: 0,
+  prechgTimeout: 0, bmsVersion: [0, 0, 0],
+  totalAhCharged: 0, totalAhDischarged: 0,
+  cellVoltMv: new Array(16).fill(0),
+  moduleTemp: [0, 0, 0, 0],
+  cellsReceived: [false, false, false, false],
+  got0x600: false, got0x603: false, got0x605: false, got0x607: false, gotAh: false, gotTemp: false,
+  framesCount: 0
+};
+let bmsLiveActive = false, bmsLiveHandler = null, bmsLiveTimer = null;
+
+function resetBmsData() {
+  bmsData.packVoltage = 0; bmsData.packCurrent = 0; bmsData.mainFetState = 0;
+  bmsData.soc = 0; bmsData.soh = 0; bmsData.mosTemp = 0; bmsData.chgCycles = 0;
+  bmsData.accChgEnergyKwh = 0; bmsData.accDchgEnergyKwh = 0;
+  bmsData.prechgTimeout = 0; bmsData.bmsVersion = [0, 0, 0];
+  bmsData.totalAhCharged = 0; bmsData.totalAhDischarged = 0;
+  bmsData.cellVoltMv.fill(0); bmsData.moduleTemp = [0, 0, 0, 0];
+  bmsData.cellsReceived = [false, false, false, false];
+  bmsData.got0x600 = false; bmsData.got0x603 = false; bmsData.got0x605 = false;
+  bmsData.got0x607 = false; bmsData.gotAh = false; bmsData.gotTemp = false;
+  bmsData.framesCount = 0;
+  document.getElementById('liveDeltaBadge').textContent = "Delta: -- mV";
+  document.getElementById('liveDeltaBadge').className = "badge warn";
+  document.getElementById('liveAlerts').innerHTML = '';
+  document.getElementById('bmsStatus').textContent = "BMS Data Reset ho gaya.";
+  renderLiveDashboard();
+}
+
+function updateHeroFast() {
+  document.getElementById('heroSoh').textContent = bmsData.got0x603 ? `${bmsData.soh.toFixed(1)}%` : '-- %';
+  document.getElementById('heroSoc').textContent = bmsData.got0x603 ? `${bmsData.soc.toFixed(1)}%` : '-- %';
+  if (bmsData.got0x600) {
+    document.getElementById('kvVolt').textContent = `${bmsData.packVoltage.toFixed(2)} V`;
+    document.getElementById('kvCurr').textContent = `${bmsData.packCurrent.toFixed(2)} A`;
+  }
+}
+
+function decodeBmsFrame(id, ext, d) {
+  if (d.length < 8) return;
+  bmsData.framesCount++;
+  if (!ext && id === 0x600) {
+    const rawI = ((d[3] & 0x03) << 15) | (d[4] << 7) | (d[5] >> 1);
+    bmsData.packCurrent = (rawI * 0.01) - 655.0;
+    const rawV = ((d[2] & 0x7F) << 6) | (d[3] >> 2);
+    bmsData.packVoltage = rawV * 0.01;
+    bmsData.mainFetState = d[1] & 0x01;
+    bmsData.got0x600 = true;
+    updateHeroFast();
+  } else if (!ext && id === 0x603) {
+    bmsData.soc = (((d[1] & 0x0F) << 4) | ((d[2] & 0xF0) >> 4)) * 0.5;
+    bmsData.soh = (((d[2] & 0x0F) << 4) | ((d[3] & 0xF0) >> 4)) * 0.5;
+    bmsData.got0x603 = true;
+    updateHeroFast();
+  } else if (!ext && id === 0x605) {
+    bmsData.mosTemp = (((d[3] & 0x03) << 5) | (d[4] >> 3)) - 30.0;
+    bmsData.chgCycles = ((d[6] & 0x0F) << 8) | d[7];
+    bmsData.got0x605 = true;
+  } else if (!ext && id === 0x607) {
+    bmsData.accChgEnergyKwh = (((d[1] & 0x0F) << 16) | (d[2] << 8) | d[3]) * 0.01;
+    bmsData.accDchgEnergyKwh = ((d[4] << 12) | (d[5] << 4) | ((d[6] & 0xF0) >> 4)) * 0.01;
+    bmsData.got0x607 = true;
+  } else if (!ext && id === 0x608) {
+    bmsData.prechgTimeout = (d[0] >> 3) & 0x01;
+  } else if (!ext && id === 0x609) {
+    bmsData.bmsVersion = [d[0], d[1], d[2]];
+  } else if (ext && id === 0x17100010) {
+    const ahChg = ((d[0] << 24) >>> 0) + (d[1] << 16) + (d[2] << 8) + d[3];
+    const ahDchg = ((d[4] << 24) >>> 0) + (d[5] << 16) + (d[6] << 8) + d[7];
+    bmsData.totalAhCharged = ahChg * 0.1;
+    bmsData.totalAhDischarged = ahDchg * 0.1;
+    bmsData.gotAh = true;
+  } else if (ext && (id === 0x15000010 || id === 0x15100010 || id === 0x15200010 || id === 0x15300010)) {
+    const modIdx = (id >>> 20) & 0x0F;
+    bmsData.cellsReceived[modIdx] = true;
+    for (let i = 0; i < 4; i++) {
+      bmsData.cellVoltMv[modIdx * 4 + i] = ((d[2 * i] << 8) | d[2 * i + 1]) * 0.1;
+    }
+  } else if (ext && id === 0x18000010) {
+    for (let i = 0; i < 4; i++) {
+      bmsData.moduleTemp[i] = ((d[2 * i] << 8) | d[2 * i + 1]) * 0.1;
+    }
+    bmsData.gotTemp = true;
+  }
+}
+
+function getBmsStatusText() {
+  const miss = [];
+  if (!bmsData.got0x603) miss.push("SOH/SOC");
+  if (!bmsData.cellsReceived.every(Boolean)) miss.push(`Cells(${bmsData.cellsReceived.filter(Boolean).length}/4)`);
+  if (!bmsData.got0x605) miss.push("Cycles");
+  if (!bmsData.gotTemp) miss.push("Temp");
+  return miss.length === 0 ? "All Data Loaded ✅" : ("Loading: " + miss.join(", "));
+}
+
+async function toggleBmsLive() {
+  const btn = document.getElementById('btnLiveToggle');
+  const st = document.getElementById('bmsStatus');
+  if (bmsLiveActive) {
+    bmsLiveActive = false;
+    btn.textContent = "Live Data: OFF";
+    btn.classList.remove('success');
+    if (bmsLiveTimer) { clearInterval(bmsLiveTimer); bmsLiveTimer = null; }
+    await sendSerialLine("SNIFF 0");
+    if (bmsLiveHandler) { rxListeners = rxListeners.filter(f => f !== bmsLiveHandler); bmsLiveHandler = null; }
+    st.textContent = `Live Stopped (${bmsData.framesCount} frames) — ${getBmsStatusText()}`;
+    return;
+  }
+  bmsLiveActive = true;
+  btn.textContent = "Live Data: ON (Stop)";
+  btn.classList.add('success');
+  bmsLiveHandler = (line) => {
+    if (!line.startsWith("RX ")) return;
+    const parts = line.split(" ");
+    if (parts.length < 4) return;
+    decodeBmsFrame(parseInt(parts[1], 16), parts[2] === "1", parts.slice(4).map(h => parseInt(h, 16)));
+  };
+  rxListeners.push(bmsLiveHandler);
+  await sendSerialLine("SNIFF 1");
+  bmsLiveTimer = setInterval(() => {
+    renderLiveDashboard();
+    st.textContent = `LIVE (${bmsData.framesCount} frames) — ${getBmsStatusText()}`;
+  }, 350);
+}
+
+async function readBmsSnapshot() {
+  if (bmsLiveActive) await toggleBmsLive();
+  const btn = document.getElementById('btnReadOnce');
+  const st = document.getElementById('bmsStatus');
+  btn.disabled = true;
+  st.textContent = "Fast Read: SOH, SOC aur Cells load ho rahe hain...";
+  const h = (line) => {
+    if (!line.startsWith("RX ")) return;
+    const parts = line.split(" ");
+    if (parts.length < 4) return;
+    decodeBmsFrame(parseInt(parts[1], 16), parts[2] === "1", parts.slice(4).map(x => parseInt(x, 16)));
+  };
+  rxListeners.push(h);
+  await sendSerialLine("SNIFF 1");
+
+  const start = Date.now();
+  let coreReadyAt = 0;
+  while (Date.now() - start < 10000) {
+    await sleep(150);
+    renderLiveDashboard();
+    st.textContent = `Reading (${bmsData.framesCount} frames) — ${getBmsStatusText()}`;
+    const coreDone = bmsData.got0x603 && bmsData.got0x600 && bmsData.cellsReceived.every(Boolean);
+    const allDone = coreDone && bmsData.got0x605 && bmsData.got0x607 && bmsData.gotAh && bmsData.gotTemp;
+    if (allDone) break;
+    if (coreDone) {
+      if (!coreReadyAt) coreReadyAt = Date.now();
+      if (Date.now() - coreReadyAt >= 1500) break;
+    }
+  }
+  await sendSerialLine("SNIFF 0");
+  rxListeners = rxListeners.filter(f => f !== h);
+  renderLiveDashboard();
+  st.textContent = `Read Complete (${bmsData.framesCount} frames) — ${getBmsStatusText()}`;
+  btn.disabled = !connMode;
+}
+
+function renderLiveDashboard() {
+  updateHeroFast();
+  const powerW = bmsData.packVoltage * bmsData.packCurrent;
+  const remAh = RATED_CAP_AH * (bmsData.soc / 100.0) * (bmsData.soh / 100.0);
+  const remKwh = (remAh * bmsData.packVoltage) / 1000.0;
+  const stateTxt = bmsData.packCurrent > 0.5 ? "CHARGING" : (bmsData.packCurrent < -0.5 ? "DISCHARGING" : "IDLE");
+
+  document.getElementById('kvVolt').textContent = bmsData.got0x600 ? `${bmsData.packVoltage.toFixed(2)} V` : '-- V';
+  document.getElementById('kvCurr').textContent = bmsData.got0x600 ? `${bmsData.packCurrent.toFixed(2)} A` : '-- A';
+  document.getElementById('kvPower').textContent = bmsData.got0x600 ? `${powerW.toFixed(0)} W (${stateTxt})` : '-- W';
+  document.getElementById('kvRem').textContent = bmsData.got0x603 ? `${remAh.toFixed(1)} Ah (${remKwh.toFixed(2)} kWh)` : '-- Ah';
+  document.getElementById('kvCyc').textContent = bmsData.got0x605 ? `${bmsData.chgCycles} / ${bmsData.mainFetState ? 'CLOSED' : 'OPEN'}` : '--';
+  document.getElementById('kvMos').textContent = bmsData.got0x605 ? `${bmsData.mosTemp.toFixed(1)} °C / ${bmsData.bmsVersion.join("")}` : '--';
+
+  const alertsEl = document.getElementById('liveAlerts');
+  const cellsEl = document.getElementById('liveCellsGrid');
+  const deltaBadge = document.getElementById('liveDeltaBadge');
+
+  if (!bmsData.cellsReceived.some(Boolean)) {
+    cellsEl.innerHTML = `<div class="status-line" style="grid-column:1/-1;">16 Cells ka data yahan dikhega.</div>`;
+    return;
+  }
+
+  const med = calcMedian(bmsData.cellVoltMv);
+  const minMv = Math.min(...bmsData.cellVoltMv);
+  const maxMv = Math.max(...bmsData.cellVoltMv);
+  const deltaMv = maxMv - minMv;
+  deltaBadge.textContent = `Delta: ${deltaMv.toFixed(1)} mV`;
+  deltaBadge.className = 'badge ' + (deltaMv >= 50 ? 'err' : (deltaMv >= 25 ? 'warn' : 'ok'));
+
+  const alerts = [];
+  if (bmsData.got0x603 && bmsData.soh < 80) alerts.push(`<span class="badge warn">Low SOH: ${bmsData.soh.toFixed(1)}%</span>`);
+  if (deltaMv >= 50) alerts.push(`<span class="badge err">Imbalance: ${deltaMv.toFixed(1)} mV</span>`);
+  if (bmsData.prechgTimeout) alerts.push(`<span class="badge err">Precharge Timeout</span>`);
+  alertsEl.innerHTML = alerts.join('');
+
+  cellsEl.innerHTML = bmsData.cellVoltMv.map((v, i) => {
+    const dev = v - med;
+    const cls = Math.abs(dev) >= 35 ? 'bad' : (Math.abs(dev) >= 15 ? 'weak' : 'ok');
+    const modT = bmsData.moduleTemp[Math.floor(i / 4)].toFixed(1);
+    return `
+      <div class="cell-box ${cls}">
+        <div style="display:flex;justify-content:space-between;">
+          <b style="color:var(--accent);">${cellTag(i)}</b>
+          <span style="color:var(--muted);font-size:10px;">${modT}°C</span>
+        </div>
+        <div style="font-size:13.5px;font-weight:700;margin-top:2px;">${v.toFixed(1)} mV</div>
+        <div style="font-size:10px;color:var(--muted);">vs Med: ${dev >= 0 ? '+' : ''}${dev.toFixed(1)} mV</div>
+      </div>`;
+  }).join('');
+}
+
+// ---------------- TEST RECORDER & FAULT PATTERN ANALYZER ----------------
+let activeTest = null, viewedTest = null, testSampleTimer = null, testUiTimer = null, testPaused = false, testStartedLive = false;
+
+function cellTag(idx) { return `M${Math.floor(idx / 4) + 1}-C${(idx % 4) + 1}`; }
+function calcMedian(arr) {
+  if (!arr.length) return 0;
+  const s = [...arr].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 !== 0 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+function fmtDuration(ms) {
+  const sec = Math.max(0, Math.floor(ms / 1000));
+  return [Math.floor(sec / 3600), Math.floor((sec % 3600) / 60), sec % 60].map(v => String(v).padStart(2, '0')).join(':');
+}
+function escHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function getSavedTests() {
+  try { const p = JSON.parse(localStorage.getItem(TEST_STORAGE_KEY) || '[]'); return Array.isArray(p) ? p : []; } catch { return []; }
+}
+function setSavedTests(list) {
+  try { localStorage.setItem(TEST_STORAGE_KEY, JSON.stringify(list)); return true; }
+  catch (e) { alert("Storage full: " + e.message); return false; }
+}
+
+function updateTestControlsUI() {
+  const rec = !!activeTest;
+  const badge = document.getElementById('testRecBadge');
+  badge.textContent = rec ? (testPaused ? 'Paused' : 'Recording') : (viewedTest ? 'Report View' : 'Test Idle');
+  badge.className = 'badge ' + (rec ? (testPaused ? 'warn' : 'ok') : (viewedTest ? 'ok' : 'warn'));
+  document.getElementById('btnTestStart').disabled = rec || !connMode;
+  document.getElementById('btnTestPause').disabled = !rec;
+  document.getElementById('btnTestPause').textContent = testPaused ? 'Resume' : 'Pause';
+  document.getElementById('btnTestStop').disabled = !rec;
+  const hasSamples = !!((activeTest || viewedTest)?.samples?.length);
+  document.getElementById('btnTestExportCsv').disabled = !hasSamples;
+  document.getElementById('btnTestExportJson').disabled = !hasSamples;
+}
+
+async function startBatteryTest() {
+  if (!connMode) return alert("Pehle Connect karein!");
+  const batNo = document.getElementById('testBatNo').value.trim();
+  if (!batNo) { alert("Vehicle / Battery Number daalein!"); document.getElementById('testBatNo').focus(); return; }
+  const mode = document.getElementById('testMode').value;
+  const intervalSec = parseInt(document.getElementById('testIntervalSec').value, 10) || 5;
+  const notes = document.getElementById('testNotes').value.trim();
+
+  if (!bmsLiveActive) { testStartedLive = true; await toggleBmsLive(); } else { testStartedLive = false; }
+
+  activeTest = { id: 'T_' + Date.now(), batteryNo: batNo, mode, intervalSec, notes, startTime: Date.now(), endTime: null, ahIntegrated: 0, samples: [] };
+  viewedTest = activeTest;
+  testPaused = false;
+  updateTestControlsUI();
+
+  const capture = () => {
+    if (!activeTest || testPaused) return;
+    if (!bmsData.cellsReceived.every(Boolean)) return;
+    const now = Date.now();
+    const prev = activeTest.samples[activeTest.samples.length - 1];
+    if (prev) activeTest.ahIntegrated += ((prev.i + bmsData.packCurrent) / 2) * ((now - prev.t) / 3600000);
+    activeTest.samples.push({
+      t: now, v: +bmsData.packVoltage.toFixed(2), i: +bmsData.packCurrent.toFixed(2),
+      soc: +bmsData.soc.toFixed(1), soh: +bmsData.soh.toFixed(1), mosT: +bmsData.mosTemp.toFixed(1),
+      modT: bmsData.moduleTemp.map(x => +x.toFixed(1)), cells: bmsData.cellVoltMv.map(x => +x.toFixed(1))
+    });
+    activeTest.endTime = now;
+    renderTestAnalysis(activeTest);
+    updateTestControlsUI();
+  };
+  setTimeout(capture, 1000);
+  testSampleTimer = setInterval(capture, intervalSec * 1000);
+  testUiTimer = setInterval(() => {
+    if (!activeTest) return;
+    document.getElementById('testStatusLine').textContent =
+      `[${testPaused ? 'PAUSED' : 'REC'}] ${activeTest.batteryNo} | ${fmtDuration(Date.now() - activeTest.startTime)} | Samples: ${activeTest.samples.length} | SOH: ${bmsData.soh.toFixed(1)}% | SOC: ${bmsData.soc.toFixed(1)}%`;
+  }, 1000);
+}
+
+function togglePauseBatteryTest() { if (activeTest) { testPaused = !testPaused; updateTestControlsUI(); } }
+
+async function stopAndSaveBatteryTest() {
+  if (!activeTest) return;
+  clearInterval(testSampleTimer); clearInterval(testUiTimer);
+  testSampleTimer = null; testUiTimer = null;
+  activeTest.endTime = Date.now();
+  if (testStartedLive && bmsLiveActive) await toggleBmsLive();
+  testStartedLive = false;
+  const finished = activeTest; activeTest = null; testPaused = false; viewedTest = finished;
+  if (finished.samples.length > 0) {
+    const a = analyzeBatteryTest(finished);
+    finished.summary = { effectiveMode: a.effectiveMode, badCells: a.badCells.map(cellTag), weakCells: a.weakCells.map(cellTag), maxDeltaMv: +a.maxDeltaMv.toFixed(1) };
+    const list = getSavedTests(); list.unshift(finished); if (list.length > 25) list.length = 25;
+    setSavedTests(list); renderSavedTestsList();
+    document.getElementById('testStatusLine').textContent = `✅ Saved! ${finished.batteryNo} (${finished.samples.length} samples)`;
+  }
+  updateTestControlsUI(); renderTestAnalysis(finished);
+}
+
+function analyzeBatteryTest(test) {
+  const samples = test.samples || [];
+  if (!samples.length) return null;
+  const avgCurrent = samples.reduce((a, s) => a + s.i, 0) / samples.length;
+  let effectiveMode = test.mode;
+  if (!effectiveMode || effectiveMode === 'AUTO') effectiveMode = avgCurrent <= -1 ? 'DISCHARGE' : (avgCurrent >= 1 ? 'CHARGE' : 'IDLE');
+
+  const medians = samples.map(s => calcMedian(s.cells));
+  const maxDeltaMv = Math.max(...samples.map(s => Math.max(...s.cells) - Math.min(...s.cells)));
+  const activeIdxs = [], idleIdxs = [];
+  samples.forEach((s, i) => (Math.abs(s.i) >= 1.5 ? activeIdxs : idleIdxs).push(i));
+  const evalIdxs = activeIdxs.length ? activeIdxs : samples.map((_, i) => i);
+
+  const first = samples[0], last = samples[samples.length - 1];
+  const medStart = medians[0], medEnd = medians[medians.length - 1], medDeltaStart = medEnd - medStart;
+  const canCalcIr = idleIdxs.length >= 1 && activeIdxs.length >= 1;
+  const dI = canCalcIr ? ((activeIdxs.reduce((a, i) => a + samples[i].i, 0) / activeIdxs.length) - (idleIdxs.reduce((a, i) => a + samples[i].i, 0) / idleIdxs.length)) : 0;
+  const cellDvIdle = new Array(16).fill(0);
+  if (canCalcIr && Math.abs(dI) >= 2) {
+    for (let c = 0; c < 16; c++) {
+      cellDvIdle[c] = (activeIdxs.reduce((a, i) => a + samples[i].cells[c], 0) / activeIdxs.length) - (idleIdxs.reduce((a, i) => a + samples[i].cells[c], 0) / idleIdxs.length);
+    }
+  }
+  const medDvIdle = calcMedian(cellDvIdle);
+
+  const cellStats = [];
+  for (let c = 0; c < 16; c++) {
+    const startMv = first.cells[c], endMv = last.cells[c];
+    let minMv = 99999, maxMv = 0, worstNegDev = 0, worstPosDev = 0, sumDevEval = 0;
+    for (let k = 0; k < samples.length; k++) {
+      const v = samples[k].cells[c], dev = v - medians[k];
+      if (v < minMv) minMv = v; if (v > maxMv) maxMv = v;
+      if (dev < worstNegDev) worstNegDev = dev; if (dev > worstPosDev) worstPosDev = dev;
+    }
+    for (const k of evalIdxs) sumDevEval += (samples[k].cells[c] - medians[k]);
+    const avgDevEval = sumDevEval / evalIdxs.length;
+    const devEnd = endMv - medEnd, changeMv = endMv - startMv, extraChange = changeMv - medDeltaStart;
+    const relIrMohm = (canCalcIr && Math.abs(dI) >= 2) ? ((cellDvIdle[c] - medDvIdle) / dI) : null;
+
+    let status = 'ok';
+    if (effectiveMode === 'DISCHARGE') {
+      if (devEnd <= -35 || worstNegDev <= -40 || (extraChange <= -35 && avgDevEval <= -25) || minMv < 2750) status = 'bad';
+      else if (devEnd <= -15 || worstNegDev <= -18 || avgDevEval <= -12 || extraChange <= -15) status = 'weak';
+    } else if (effectiveMode === 'CHARGE') {
+      if (devEnd >= 35 || worstPosDev >= 40 || devEnd <= -35 || worstNegDev <= -40 || (maxMv >= 3600 && medEnd < 3540)) status = 'bad';
+      else if (devEnd >= 15 || worstPosDev >= 18 || devEnd <= -15 || worstNegDev <= -18) status = 'weak';
+    } else {
+      if (Math.abs(devEnd) >= 35 || minMv < 2750) status = 'bad';
+      else if (Math.abs(devEnd) >= 15) status = 'weak';
+    }
+    cellStats.push({ idx: c, tag: cellTag(c), startMv, endMv, minMv, maxMv, changeMv, devEnd, relIrMohm, status });
+  }
+  return {
+    effectiveMode, avgCurrent, maxDeltaMv, durationMs: last.t - first.t,
+    badCells: cellStats.filter(c => c.status === 'bad').map(c => c.idx),
+    weakCells: cellStats.filter(c => c.status === 'weak').map(c => c.idx),
+    cellStats
+  };
+}
+
+function renderTestAnalysis(test) {
+  const panel = document.getElementById('testAnalysisPanel');
+  if (!test?.samples?.length) { panel.innerHTML = ''; return; }
+  const a = analyzeBatteryTest(test), first = test.samples[0], last = test.samples[test.samples.length - 1];
+
+  let bannerCls = 'ok', bannerTxt = `✅ SABHI 16 CELLS HEALTHY HAIN (${a.effectiveMode})`;
+  if (a.badCells.length || a.weakCells.length) {
+    bannerCls = a.badCells.length ? 'err' : 'warn';
+    const p = [];
+    if (a.badCells.length) p.push(`❌ Bad: ${a.badCells.map(cellTag).join(', ')}`);
+    if (a.weakCells.length) p.push(`⚠️ Weak: ${a.weakCells.map(cellTag).join(', ')}`);
+    p.push(`✅ OK: ${16 - a.badCells.length - a.weakCells.length}/16`);
+    bannerTxt = p.join(' | ');
+  }
+
+  const cellsHtml = a.cellStats.map(c => {
+    const bCls = c.status === 'bad' ? 'err' : (c.status === 'weak' ? 'warn' : 'ok');
+    return `
+      <div class="cell-box ${c.status}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="color:var(--accent);">${c.tag}</b>
+          <span class="badge ${bCls}" style="padding:2px 6px;font-size:10px;">${c.status.toUpperCase()}</span>
+        </div>
+        <div style="font-size:13px;font-weight:700;margin-top:2px;">${c.endMv.toFixed(1)} mV</div>
+        <div style="font-size:10px;color:var(--muted);">Δ: ${c.changeMv >= 0 ? '+' : ''}${c.changeMv.toFixed(0)} | Med: ${c.devEnd >= 0 ? '+' : ''}${c.devEnd.toFixed(1)}</div>
+      </div>`;
+  }).join('');
+
+  const rowsHtml = a.cellStats.map(c => {
+    const bCls = c.status === 'bad' ? 'err' : (c.status === 'weak' ? 'warn' : 'ok');
+    const lbl = c.status === 'bad' ? 'BAD (खराब)' : (c.status === 'weak' ? 'WEAK (कम खराब)' : 'OK (सही)');
+    const ir = c.relIrMohm !== null ? `${c.relIrMohm >= 0 ? '+' : ''}${c.relIrMohm.toFixed(1)} mΩ` : '—';
+    return `<tr><td><b>${c.tag}</b></td><td>${c.startMv.toFixed(1)}</td><td><b>${c.endMv.toFixed(1)}</b></td><td>${c.minMv.toFixed(1)}</td><td>${c.maxMv.toFixed(1)}</td><td>${c.changeMv >= 0 ? '+' : ''}${c.changeMv.toFixed(1)}</td><td><b>${c.devEnd >= 0 ? '+' : ''}${c.devEnd.toFixed(1)}</b></td><td>${ir}</td><td><span class="badge ${bCls}" style="padding:2px 6px;font-size:10px;">${lbl}</span></td></tr>`;
+  }).join('');
+
+  panel.innerHTML = `
+    <div class="kv-grid" style="margin-top:8px;">
+      <div class="kv-item"><small>Battery / Mode</small><b>${escHtml(test.batteryNo)} (${a.effectiveMode})</b></div>
+      <div class="kv-item"><small>SOH / SOC</small><b>${last.soh.toFixed(1)}% / ${last.soc.toFixed(1)}%</b></div>
+      <div class="kv-item"><small>Pack V (Start→End)</small><b>${first.v.toFixed(2)} → ${last.v.toFixed(2)} V</b></div>
+      <div class="kv-item"><small>Avg I / Max Delta</small><b>${a.avgCurrent.toFixed(1)} A / ${a.maxDeltaMv.toFixed(1)} mV</b></div>
+    </div>
+    <div class="verdict-banner ${bannerCls}">${bannerTxt}</div>
+    <div class="cell-matrix">${cellsHtml}</div>
+    <div class="chart-wrap">
+      <div style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:4px;">16-Cell Voltage Pattern (Red=Bad, Amber=Weak, Blue=OK)</div>
+      <canvas id="chartCells" width="620" height="210"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:4px;">Pack Current (A) &amp; Cell Delta (mV) Pattern</div>
+      <canvas id="chartPack" width="620" height="175"></canvas>
+    </div>
+    <div class="tbl-scroll">
+      <table class="ref-tbl">
+        <thead><tr><th>Cell</th><th>Start</th><th>Latest</th><th>Min</th><th>Max</th><th>ΔStart</th><th>vsMed</th><th>IR</th><th>Status</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>`;
+  drawCellsChart(test, a);
+  drawPackChart(test);
+}
+
+function drawCellsChart(test, analysis) {
+  const c = document.getElementById('chartCells'); if (!c) return;
+  const ctx = c.getContext('2d'), W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const samples = test.samples;
+  if (samples.length < 2) { ctx.fillStyle = '#94a3b8'; ctx.font = '12px system-ui'; ctx.fillText('Graph ke liye kam se kam 2 samples chahiye...', 14, 30); return; }
+  let minV = 99999, maxV = 0;
+  samples.forEach(s => s.cells.forEach(v => { if (v < minV) minV = v; if (v > maxV) maxV = v; }));
+  const padV = Math.max(10, (maxV - minV) * 0.12); minV -= padV; maxV += padV;
+  const padL = 42, padR = 76, padT = 14, padB = 20, pW = W - padL - padR, pH = H - padT - padB;
+  const xOf = i => padL + (i / (samples.length - 1)) * pW, yOf = v => padT + ((maxV - v) / (maxV - minV)) * pH;
+  ctx.strokeStyle = '#1e293b'; ctx.fillStyle = '#94a3b8'; ctx.font = '10px Consolas';
+  for (let g = 0; g <= 4; g++) {
+    const val = minV + ((maxV - minV) * g) / 4, y = yOf(val);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(val.toFixed(0), 4, y + 3);
+  }
+  const rank = { ok: 0, weak: 1, bad: 2 };
+  const labelPositions = [];
+  analysis.cellStats.slice().sort((a, b) => rank[a.status] - rank[b.status]).forEach(cell => {
+    ctx.beginPath();
+    ctx.strokeStyle = cell.status === 'bad' ? '#ef4444' : (cell.status === 'weak' ? '#f59e0b' : 'rgba(56,189,248,0.38)');
+    ctx.lineWidth = cell.status === 'bad' ? 2.5 : (cell.status === 'weak' ? 2.0 : 1.1);
+    samples.forEach((s, k) => { const x = xOf(k), y = yOf(s.cells[cell.idx]); k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+    ctx.stroke();
+    if (cell.status !== 'ok') {
+      labelPositions.push({ tag: cell.tag, endMv: cell.endMv, status: cell.status, y: yOf(samples[samples.length - 1].cells[cell.idx]) });
+    }
+  });
+  labelPositions.sort((a, b) => a.y - b.y);
+  let lastLy = -99;
+  labelPositions.slice(0, 8).forEach(lp => {
+    let ly = Math.max(12, Math.min(H - 6, lp.y + 3));
+    if (ly - lastLy < 12) ly = Math.min(H - 6, lastLy + 12);
+    lastLy = ly;
+    ctx.fillStyle = lp.status === 'bad' ? '#f87171' : '#fbbf24';
+    ctx.font = 'bold 10px system-ui';
+    ctx.fillText(`${lp.tag}(${lp.endMv.toFixed(0)})`, W - padR + 4, ly);
+  });
+}
+
+function drawPackChart(test) {
+  const c = document.getElementById('chartPack'); if (!c) return;
+  const ctx = c.getContext('2d'), W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const samples = test.samples; if (samples.length < 2) return;
+  const cur = samples.map(s => s.i), del = samples.map(s => Math.max(...s.cells) - Math.min(...s.cells));
+  let minI = Math.min(...cur, 0), maxI = Math.max(...cur, 0); if (maxI - minI < 2) { minI -= 1; maxI += 1; }
+  const maxD = Math.max(...del, 20), padL = 42, padR = 42, padT = 16, padB = 18, pW = W - padL - padR, pH = H - padT - padB;
+  const xOf = i => padL + (i / (samples.length - 1)) * pW, yI = v => padT + ((maxI - v) / (maxI - minI)) * pH, yD = d => padT + ((maxD - d) / maxD) * pH;
+  ctx.strokeStyle = '#1e293b'; ctx.beginPath(); ctx.moveTo(padL, yI(0)); ctx.lineTo(W - padR, yI(0)); ctx.stroke();
+  ctx.beginPath(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+  cur.forEach((v, k) => k === 0 ? ctx.moveTo(xOf(k), yI(v)) : ctx.lineTo(xOf(k), yI(v))); ctx.stroke();
+  ctx.beginPath(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+  del.forEach((d, k) => k === 0 ? ctx.moveTo(xOf(k), yD(d)) : ctx.lineTo(xOf(k), yD(d))); ctx.stroke();
+  ctx.fillStyle = '#38bdf8'; ctx.font = '10px system-ui'; ctx.fillText(`Current: ${minI.toFixed(1)}..${maxI.toFixed(1)}A`, padL, 11);
+  ctx.fillStyle = '#f59e0b'; ctx.fillText(`Delta: 0..${maxD.toFixed(0)}mV`, W - padR - 105, 11);
+}
+
+function renderSavedTestsList() {
+  const el = document.getElementById('testHistoryList');
+  const list = getSavedTests();
+  if (!list.length) { el.innerHTML = `<div class="status-line">Abhi koi saved test nahi hai.</div>`; return; }
+  el.innerHTML = list.map((t, idx) => {
+    const sum = t.summary || {};
+    const bad = sum.badCells?.length ? `<span class="badge err" style="font-size:10px;">Bad: ${sum.badCells.join(',')}</span>` : '';
+    const weak = sum.weakCells?.length ? `<span class="badge warn" style="font-size:10px;">Weak: ${sum.weakCells.join(',')}</span>` : '';
+    const ok = (!bad && !weak) ? `<span class="badge ok" style="font-size:10px;">All OK</span>` : '';
+    return `
+      <div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--card2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b>${escHtml(t.batteryNo)}</b>
+          <span style="font-size:11px;color:var(--muted);">${escHtml(sum.effectiveMode || t.mode || 'AUTO')}</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin:3px 0 6px;">${new Date(t.startTime).toLocaleString()} | ${(t.samples || []).length} samples</div>
+        <div style="margin-bottom:8px;">${bad} ${weak} ${ok}</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm primary" style="flex:1;" onclick="viewSavedTest(${idx})">Analyze</button>
+          <button class="btn-sm" onclick="exportSavedTestCsv(${idx})">CSV</button>
+          <button class="btn-sm danger" onclick="deleteSavedTest(${idx})">Del</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function viewSavedTest(idx) {
+  const list = getSavedTests(); if (!list[idx]) return;
+  viewedTest = list[idx];
+  document.getElementById('testBatNo').value = viewedTest.batteryNo || '';
+  updateTestControlsUI(); renderTestAnalysis(viewedTest);
+  document.getElementById('testAnalysisPanel').scrollIntoView({ behavior: 'smooth' });
+}
+function deleteSavedTest(idx) { const l = getSavedTests(); l.splice(idx, 1); setSavedTests(l); renderSavedTestsList(); }
+function clearAllSavedTests() { if (confirm("Sabhi saved tests delete karein?")) { localStorage.removeItem(TEST_STORAGE_KEY); renderSavedTestsList(); } }
+
+function downloadTextFile(fn, content, mime) {
+  if (window.AndroidFileBridge && window.AndroidFileBridge.saveFile) {
+    window.AndroidFileBridge.saveFile(fn, content, mime);
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+  a.download = fn; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportTestToCsv(test) {
+  if (!test?.samples?.length) return;
+  const hdr = ['BatteryNo','Mode','Timestamp','ElapsedSec','PackV','CurrentA','SOC','SOH','MOSTemp','M1T','M2T','M3T','M4T',...Array.from({length:16},(_,i)=>cellTag(i)+'_mV'),'Delta_mV'].join(',');
+  const t0 = test.samples[0].t;
+  const rows = test.samples.map(s => [`"${(test.batteryNo||'').replace(/"/g,'""')}"`, test.mode||'AUTO', new Date(s.t).toISOString(), ((s.t-t0)/1000).toFixed(1), s.v, s.i, s.soc, s.soh, s.mosT, ...(s.modT||[0,0,0,0]), ...s.cells, (Math.max(...s.cells)-Math.min(...s.cells)).toFixed(1)].join(','));
+  downloadTextFile(`${(test.batteryNo||'bat').replace(/[^a-zA-Z0-9_-]/g,'_')}_${test.id}.csv`, [hdr, ...rows].join('\n'), 'text/csv');
+}
+function exportActiveTestCsv() { exportTestToCsv(activeTest || viewedTest); }
+function exportSavedTestCsv(idx) { const l = getSavedTests(); if (l[idx]) exportTestToCsv(l[idx]); }
+function exportActiveTestJson() {
+  const t = activeTest || viewedTest; if (!t) return;
+  downloadTextFile(`${(t.batteryNo||'bat').replace(/[^a-zA-Z0-9_-]/g,'_')}_${t.id}.json`, JSON.stringify(t, null, 2), 'application/json');
+}
+
+function loadDemoTest() {
+  const base = Date.now() - 4800000;
+  viewedTest = {
+    id: 'DEMO_' + Date.now(), batteryNo: 'DEMO-174AH-M2C2', mode: 'DISCHARGE', intervalSec: 5, notes: 'Sample 11.8A Discharge',
+    startTime: base, endTime: base + 4740000,
+    samples: [
+      { t: base, v: 52.75, i: -0.02, soc: 83.5, soh: 73.0, mosT: 22, modT: [21,21,22,21], cells: [3301,3300,3299,3304, 3298,3290,3295,3297, 3296,3292,3294,3297, 3298,3298,3299,3300] },
+      { t: base + 1500000, v: 51.92, i: -11.81, soc: 79.5, soh: 73.0, mosT: 25, modT: [21,21,22,21], cells: [3253,3252,3250,3255, 3248,3215,3243,3247, 3243,3232,3233,3246, 3249,3250,3253,3251] },
+      { t: base + 3840000, v: 51.83, i: -11.83, soc: 73.5, soh: 73.0, mosT: 26, modT: [21,21,22,21], cells: [3250,3248,3246,3251, 3245,3195,3238,3244, 3238,3222,3223,3242, 3245,3247,3250,3248] },
+      { t: base + 4740000, v: 51.79, i: -11.80, soc: 71.0, soh: 73.0, mosT: 26, modT: [21,21,22,21], cells: [3249,3247,3245,3250, 3244,3185,3236,3242, 3235,3217,3218,3240, 3244,3246,3248,3247] }
+    ]
+  };
+  document.getElementById('testBatNo').value = viewedTest.batteryNo;
+  document.getElementById('testStatusLine').textContent = 'Sample Pattern loaded (M2-C2 Bad, M3-C2 & M3-C3 Weak).';
+  updateTestControlsUI(); renderTestAnalysis(viewedTest);
+}
+
+renderSavedTestsList();
+updateTestControlsUI();
+</script>
+</body>
+</html>
